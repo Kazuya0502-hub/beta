@@ -7,6 +7,7 @@ module control_tb;
   logic       wasel, asel, bsel, ra2sel, werf, mwr, moe;
   logic [3:0] alufn;
   logic [1:0] wdsel;
+  logic       z = 1'b0;
 
   int fail_count = 0;
 

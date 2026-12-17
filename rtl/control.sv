@@ -1,5 +1,6 @@
 module control (
   input  logic [5:0] opcode,
+  input  logic       z,
   output logic [2:0] pcsel,
   output logic       wasel,
   output logic       asel,
@@ -35,6 +36,21 @@ always_comb begin
       alufn  = 4'b0;
       ra2sel = 1'b1;
       mwr    = 1'b1;
+    end
+    6'h1b: begin
+      pcsel = 3'd2;
+      wdsel = 2'd0;
+      werf  = 1'b1;
+    end
+    6'h1d: begin
+      pcsel = z ? 3'd1 : 3'd0;
+      wdsel = 2'd0;
+      werf  = 1'b1;
+    end
+    6'h1e: begin
+      pcsel = z ? 3'd0 : 3'd1;
+      wdsel = 2'd0;
+      werf  = 1'b1;
     end
     default: ;
   endcase

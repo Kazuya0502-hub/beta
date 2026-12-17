@@ -4,7 +4,7 @@ module beta (
 );
 
   // ---------- 信号の宣言 ----------
-  logic [31:0] pc, pc_plus4, instr;
+  logic [31:0] pc, pc_plus4, pc_next, instr;
 
   // 命令フィールド
   logic [5:0]  opcode;
@@ -22,6 +22,8 @@ module beta (
   logic [31:0] rd1, rd2, sext_lit, alu_b, alu_y, wd;
   logic [31:0] mem_rd;
 
+  logic        z;
+  logic [31:0] branch_target, jmp_target;
   // ---------- 命令の分解 ----------
   // TODO 1: instr から opcode, rc, ra, rb, lit を取り出す
   //   ヒント: opcode=[31:26], rc=[25:21], ra=[20:16], rb=[15:11], lit=[15:0]
@@ -35,12 +37,12 @@ module beta (
   assign pc_plus4 = pc + 32'd4;
   // TODO 2: pc.sv と imem.sv をインスタンス化する
   //   次の PC は今は pc_plus4 だけでよい
-  pc   u_pc   (.clk(clk), .rst(rst), .pc_out(pc));
+  pc   u_pc   (.clk(clk), .rst(rst), .pc_next(pc_next), .pc_out(pc));
   imem u_imem (.addr(pc), .instr(instr));
 
   // ---------- 制御 ----------
   control u_control (
-    .opcode(opcode), .pcsel(pcsel), .wasel(wasel), .asel(asel),
+    .opcode(opcode), .z(z), .pcsel(pcsel), .wasel(wasel), .asel(asel),
     .bsel(bsel), .ra2sel(ra2sel), .alufn(alufn), .wdsel(wdsel),
     .werf(werf), .mwr(mwr), .moe(moe)
   );
@@ -74,7 +76,7 @@ module beta (
 
   // ---------- WDSEL ----------
   // TODO 8: always_comb + case で wd を選ぶ
-  //   wdsel=0 → pc_plus4、wdsel=1 → alu_y、それ以外 → 32'd0（default を忘れずに）
+  //   wdsel=0 → pc_next、wdsel=1 → alu_y、それ以外 → 32'd0（default を忘れずに）
   always_comb begin
     case(wdsel)
       2'd0: wd = pc_plus4;
@@ -82,6 +84,22 @@ module beta (
       2'd2: wd = mem_rd;
       default: wd = 32'd0;
     endcase
+  end
+
+  //BQEBNE intructions and JUMP function
+  assign z = (rd1 == 32'd0);
+
+  assign branch_target = pc_plus4 + (sext_lit << 2);
+
+  assign jmp_target = {1'b0, rd1[30:2], 2'b00};
+
+  always_comb begin
+    case (pcsel) 
+      3'd0: pc_next = pc_plus4;
+      3'd1: pc_next = branch_target;
+      3'd2: pc_next = jmp_target;
+      default: pc_next = pc_plus4;
+    endcase 
   end
 
 endmodule
