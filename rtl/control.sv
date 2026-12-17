@@ -52,6 +52,13 @@ always_comb begin
       wdsel = 2'd0;
       werf  = 1'b1;
     end
+    6'h1f: begin
+      asel  = 1'b1;
+      alufn = 4'b1111;
+      wdsel = 2'd2;
+      werf  = 1'b1;
+      moe   = 1'b1;
+    end
     default: ;
   endcase
 end

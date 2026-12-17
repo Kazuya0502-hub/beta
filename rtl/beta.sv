@@ -23,7 +23,7 @@ module beta (
   logic [31:0] mem_rd;
 
   logic        z;
-  logic [31:0] branch_target, jmp_target;
+  logic [31:0] branch_target, jmp_target, alu_a;
   // ---------- 命令の分解 ----------
   // TODO 1: instr から opcode, rc, ra, rb, lit を取り出す
   //   ヒント: opcode=[31:26], rc=[25:21], ra=[20:16], rb=[15:11], lit=[15:0]
@@ -69,7 +69,7 @@ module beta (
 
   // ---------- ALU ----------
   // TODO 7: alu をインスタンス化する（a は rd1、b は alu_b、alufn、y は alu_y）
-  alu u_alu (.a(rd1), .b(alu_b), .alufn(alufn), .y(alu_y));
+  alu u_alu (.a(alu_a), .b(alu_b), .alufn(alufn), .y(alu_y));
 
   // function for load and store
   dmem u_dmem (.clk(clk), .mwr(mwr), .moe(moe), .addr(alu_y), .wd(rd2), .rd(mem_rd));
@@ -92,6 +92,8 @@ module beta (
   assign branch_target = pc_plus4 + (sext_lit << 2);
 
   assign jmp_target = {1'b0, rd1[30:2], 2'b00};
+
+  assign alu_a = asel ? branch_target : rd1;
 
   always_comb begin
     case (pcsel) 
