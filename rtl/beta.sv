@@ -1,0 +1,83 @@
+module beta (
+  input logic clk,
+  input logic rst
+);
+
+  // ---------- 信号の宣言 ----------
+  logic [31:0] pc, pc_plus4, instr;
+
+  // 命令フィールド
+  logic [5:0]  opcode;
+  logic [4:0]  ra, rb, rc;
+  logic [15:0] lit;
+
+  // control の出力
+  logic [2:0] pcsel;
+  logic       wasel, asel, bsel, ra2sel, werf, mwr, moe;
+  logic [3:0] alufn;
+  logic [1:0] wdsel;
+
+  // データパス
+  logic [4:0]  ra2;
+  logic [31:0] rd1, rd2, sext_lit, alu_b, alu_y, wd;
+
+  // ---------- 命令の分解 ----------
+  // TODO 1: instr から opcode, rc, ra, rb, lit を取り出す
+  //   ヒント: opcode=[31:26], rc=[25:21], ra=[20:16], rb=[15:11], lit=[15:0]
+  assign opcode = instr[31:26];
+  assign rc     = instr[25:21];
+  assign ra     = instr[20:16];
+  assign rb     = instr[15:11];
+  assign lit    = instr[15:0];
+
+  // ---------- PC ----------
+  assign pc_plus4 = pc + 32'd4;
+  // TODO 2: pc.sv と imem.sv をインスタンス化する
+  //   次の PC は今は pc_plus4 だけでよい
+  pc   u_pc   (.clk(clk), .rst(rst), .pc_out(pc));
+  imem u_imem (.addr(pc), .instr(instr));
+
+  // ---------- 制御 ----------
+  control u_control (
+    .opcode(opcode), .pcsel(pcsel), .wasel(wasel), .asel(asel),
+    .bsel(bsel), .ra2sel(ra2sel), .alufn(alufn), .wdsel(wdsel),
+    .werf(werf), .mwr(mwr), .moe(moe)
+  );
+
+  // ---------- RA2SEL ----------
+  // TODO 3: ra2sel が 1 なら rc、0 なら rb を ra2 にする（assign と ?:）
+  assign ra2 = ra2sel ? rc : rb;
+
+  // ---------- レジスタファイル ----------
+  // TODO 4: regfile をインスタンス化する
+  //   .we は werf、.ra は ra、.rb は ra2、.rc は rc、.wd は wd
+  regfile u_regfile (
+    .clk(clk), .we(werf), .ra(ra), .rb(ra2), .rc(rc), .wd(wd),
+    .rd1(rd1), .rd2(rd2)
+  );
+
+  // ---------- 即値 ----------
+  // TODO 5: imm_gen をインスタンス化する（lit → sext_lit）
+  imm_gen u_imm_gen (.lit(lit), .c(sext_lit));
+
+  // ---------- BSEL ----------
+  // TODO 6: bsel が 1 なら sext_lit、0 なら rd2 を alu_b にする
+  assign alu_b = bsel ? sext_lit : rd2;
+
+  // ---------- ALU ----------
+  // TODO 7: alu をインスタンス化する（a は rd1、b は alu_b、alufn、y は alu_y）
+  alu u_alu (.a(rd1), .b(alu_b), .alufn(alufn), .y(alu_y));
+
+
+  // ---------- WDSEL ----------
+  // TODO 8: always_comb + case で wd を選ぶ
+  //   wdsel=0 → pc_plus4、wdsel=1 → alu_y、それ以外 → 32'd0（default を忘れずに）
+  always_comb begin
+    case(wdsel)
+      2'd0: wd = pc_plus4;
+      2'd1: wd = alu_y;
+      default: wd = 32'd0;
+    endcase
+  end
+
+endmodule

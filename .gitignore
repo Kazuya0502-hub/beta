@@ -1,0 +1,5 @@
+*_sim
+*.vcd
+*.vvp
+a.out
+obj_dir/
