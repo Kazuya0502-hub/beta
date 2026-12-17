@@ -20,6 +20,7 @@ module beta (
   // データパス
   logic [4:0]  ra2;
   logic [31:0] rd1, rd2, sext_lit, alu_b, alu_y, wd;
+  logic [31:0] mem_rd;
 
   // ---------- 命令の分解 ----------
   // TODO 1: instr から opcode, rc, ra, rb, lit を取り出す
@@ -68,6 +69,8 @@ module beta (
   // TODO 7: alu をインスタンス化する（a は rd1、b は alu_b、alufn、y は alu_y）
   alu u_alu (.a(rd1), .b(alu_b), .alufn(alufn), .y(alu_y));
 
+  // function for load and store
+  dmem u_dmem (.clk(clk), .mwr(mwr), .moe(moe), .addr(alu_y), .wd(rd2), .rd(mem_rd));
 
   // ---------- WDSEL ----------
   // TODO 8: always_comb + case で wd を選ぶ
@@ -76,6 +79,7 @@ module beta (
     case(wdsel)
       2'd0: wd = pc_plus4;
       2'd1: wd = alu_y;
+      2'd2: wd = mem_rd;
       default: wd = 32'd0;
     endcase
   end

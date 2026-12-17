@@ -12,16 +12,34 @@ module control (
   output logic       moe
 );
 
-  assign werf = opcode[5];
-  assign bsel = opcode[4];
-  assign alufn= opcode[3:0];
+always_comb begin
+  werf   = opcode[5];
+  bsel   = opcode[4];
+  alufn  = opcode[3:0];
+  pcsel  = 3'd0;
+  wasel  = 1'b0;
+  asel   = 1'b0;
+  ra2sel = 1'b0;
+  mwr    = 1'b0;
+  moe    = 1'b0;
+  wdsel  = 2'd1;
 
-  assign pcsel  = 3'd0;
-  assign wasel  = 1'b0;
-  assign asel   = 1'b0;
-  assign ra2sel = 1'b0;
-  assign wdsel  = 2'd1;
-  assign mwr    = 1'b0;
-  assign moe    = 1'b0;
+  case (opcode)
+    6'h18: begin
+      alufn = 4'b0;
+      werf  = 1'b1;
+      wdsel = 2'b10;
+      moe   = 1'b1;
+    end
+    6'h19: begin
+      alufn  = 4'b0;
+      ra2sel = 1'b1;
+      mwr    = 1'b1;
+    end
+    default: ;
+  endcase
+end
+
+
 
 endmodule
