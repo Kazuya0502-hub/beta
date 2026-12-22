@@ -3,6 +3,7 @@
 module control_tb;
 
   logic [5:0] opcode;
+  logic       irq = 1'b0;
   logic [2:0] pcsel;
   logic       wasel, asel, bsel, ra2sel, werf, mwr, moe;
   logic [3:0] alufn;

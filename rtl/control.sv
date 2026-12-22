@@ -1,6 +1,7 @@
 module control (
   input  logic [5:0] opcode,
   input  logic       z,
+  input  logic       irq,
   output logic [2:0] pcsel,
   output logic       wasel,
   output logic       asel,
@@ -69,6 +70,14 @@ always_comb begin
       mwr  = 1'b0;
     end
   endcase
+  if (irq) begin
+    pcsel = 4;
+    wasel = 1;
+    wdsel = 0;
+    werf  = 1;
+    mwr   = 0;
+    moe   = 0;
+  end
 end
 
 

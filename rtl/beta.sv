@@ -1,8 +1,10 @@
 module beta (
   input logic clk,
-  input logic rst
+  input logic rst,
+  input logic irq
 );
 
+  logic irq_ok;
   // ---------- 信号の宣言 ----------
   logic [31:0] pc, pc_plus4, pc_next, instr;
   logic [4:0]  rc_wr;
@@ -45,7 +47,7 @@ module beta (
   control u_control (
     .opcode(opcode), .z(z), .pcsel(pcsel), .wasel(wasel), .asel(asel),
     .bsel(bsel), .ra2sel(ra2sel), .alufn(alufn), .wdsel(wdsel),
-    .werf(werf), .mwr(mwr), .moe(moe)
+    .werf(werf), .mwr(mwr), .moe(moe), .irq(irq_ok)
   );
 
   // ---------- RA2SEL ----------
@@ -102,10 +104,13 @@ module beta (
       3'd1: pc_next = branch_target;
       3'd2: pc_next = jmp_target;
       3'd3: pc_next = 32'h8000_0004;
+      3'd4: pc_next = 32'h8000_0008;
       default: pc_next = pc_plus4;
     endcase 
   end
 
   assign rc_wr = wasel ? 5'd30 : rc;
+
+  assign irq_ok = irq & ~pc[31];
 
 endmodule
