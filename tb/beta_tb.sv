@@ -7,9 +7,10 @@ module beta_tb;
   initial begin
     repeat (2) @(posedge clk);
     #1 rst = 0;
-    repeat (8) @(posedge clk);
+    repeat (14) @(posedge clk);
     #1;
-    $display("x1=%0d x2=%0d mem[3]=%0d pc=%0d", dut.u_regfile.regs[1], dut.u_regfile.regs[2], dut.u_dmem.mem[3], dut.pc);
+    $display("x1=%0d x2=%0d x5=%0d x30=%0d pc=%0d",
+      dut.u_regfile.regs[1], dut.u_regfile.regs[2], dut.u_regfile.regs[5], dut.u_regfile.regs[30], dut.pc);
     $finish;
   end
 endmodule

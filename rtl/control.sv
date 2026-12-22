@@ -26,6 +26,8 @@ always_comb begin
   wdsel  = 2'd1;
 
   case (opcode)
+    6'h20, 6'h21, 6'h24, 6'h25, 6'h26, 6'h28, 6'h29, 6'h2a, 6'h2c, 6'h2d, 6'h2e,
+    6'h30, 6'h31, 6'h34, 6'h35, 6'h36, 6'h38, 6'h39, 6'h3a, 6'h3c, 6'h3d, 6'h3e: ;
     6'h18: begin
       alufn = 4'b0;
       werf  = 1'b1;
@@ -59,7 +61,13 @@ always_comb begin
       werf  = 1'b1;
       moe   = 1'b1;
     end
-    default: ;
+    default: begin 
+      wasel = 1'b1;
+      pcsel = 3'd3;
+      wdsel = 2'd0;
+      werf = 1;
+      mwr  = 1'b0;
+    end
   endcase
 end
 

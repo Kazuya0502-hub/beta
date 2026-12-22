@@ -5,6 +5,7 @@ module beta (
 
   // ---------- 信号の宣言 ----------
   logic [31:0] pc, pc_plus4, pc_next, instr;
+  logic [4:0]  rc_wr;
 
   // 命令フィールド
   logic [5:0]  opcode;
@@ -55,7 +56,7 @@ module beta (
   // TODO 4: regfile をインスタンス化する
   //   .we は werf、.ra は ra、.rb は ra2、.rc は rc、.wd は wd
   regfile u_regfile (
-    .clk(clk), .we(werf), .ra(ra), .rb(ra2), .rc(rc), .wd(wd),
+    .clk(clk), .we(werf), .ra(ra), .rb(ra2), .rc(rc_wr), .wd(wd),
     .rd1(rd1), .rd2(rd2)
   );
 
@@ -100,8 +101,11 @@ module beta (
       3'd0: pc_next = pc_plus4;
       3'd1: pc_next = branch_target;
       3'd2: pc_next = jmp_target;
+      3'd3: pc_next = 32'h8000_0004;
       default: pc_next = pc_plus4;
     endcase 
   end
+
+  assign rc_wr = wasel ? 5'd30 : rc;
 
 endmodule
