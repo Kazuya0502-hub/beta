@@ -8,14 +8,10 @@ module beta_tb;
   initial begin
     repeat (2) @(posedge clk);
     #1 rst = 0;
-    wait (dut.pc == 32'd24);
-    #1 irq = 1;
-    @(posedge clk);
-    #1 irq = 0;
-    repeat (20) @(posedge clk);
+    repeat (12) @(posedge clk);
     #1;
-    $display("x1=%0d x8=%0d x30=%0d pc=%0d",
-      dut.u_regfile.regs[1], dut.u_regfile.regs[8], dut.u_regfile.regs[30], dut.pc);
+    $display("x1=%0d x2=%0d x3=%0d x4=%0d pc=%0d",
+      dut.u_regfile.regs[1], dut.u_regfile.regs[2], dut.u_regfile.regs[3], dut.u_regfile.regs[4], dut.pc);
     $finish;
   end
 endmodule
